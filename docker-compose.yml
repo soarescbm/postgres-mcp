@@ -1,0 +1,21 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: postgres-mcp-dev
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres_mcp
+      POSTGRES_PASSWORD: postgres_mcp
+      POSTGRES_DB: postgres_mcp_dev
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres-mcp-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres_mcp -d postgres_mcp_dev"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  postgres-mcp-data:

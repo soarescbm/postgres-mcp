@@ -1,0 +1,70 @@
+{
+  "name": "@soarescbm/postgres-mcp",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "MCP (Model Context Protocol) server for Postgres with dedicated tools and dry-run mutations.",
+  "license": "MIT",
+  "author": "Paulo Soares <contato@pwdev.com.br>",
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "mcp-server",
+    "postgres",
+    "postgresql",
+    "claude"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/soarescbm/postgres-mcp.git"
+  },
+  "homepage": "https://github.com/soarescbm/postgres-mcp#readme",
+  "bugs": {
+    "url": "https://github.com/soarescbm/postgres-mcp/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "main": "dist/index.js",
+  "bin": {
+    "postgres-mcp": "dist/index.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "prepublishOnly": "npm run typecheck && npm run lint && npm run test:unit && npm run build",
+    "dev": "tsx watch src/index.ts",
+    "start": "node dist/index.js",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "test": "vitest run",
+    "test:unit": "vitest run tests/unit",
+    "test:integration": "vitest run tests/integration --no-file-parallelism",
+    "test:coverage": "vitest run --coverage --no-file-parallelism"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.29.0",
+    "libpg-query": "^17.7.3",
+    "pg": "^8.20.0",
+    "zod": "^3.23.8",
+    "zod-to-json-schema": "^3.25.2"
+  },
+  "devDependencies": {
+    "@testcontainers/postgresql": "^11.14.0",
+    "@types/node": "^25.8.0",
+    "@types/pg": "^8.20.0",
+    "@vitest/coverage-v8": "^4.1.6",
+    "eslint": "^10.4.0",
+    "prettier": "^3.8.3",
+    "tsx": "^4.22.1",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.59.3",
+    "vitest": "^4.1.6"
+  }
+}

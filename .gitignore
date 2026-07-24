@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.env
+.env.local
+*.log
+coverage/
+.planning/pwdev-audit.db
+.planning/pwdev-audit.db-journal
+.planning/pwdev-audit.db-wal
+.DS_Store
+*.tsbuildinfo
+.idea/

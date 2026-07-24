@@ -1,0 +1,60 @@
+# CI runs on push/PR to main/master/develop.
+# Repo must be a git repository pushed to GitHub for workflow to trigger.
+# As of project init, repo is not yet git — this file is armed for first push.
+#
+# NOTA: startPg() em tests/helpers/postgres.ts usa default '16' quando chamada sem arg.
+# Integration tests que chamam startPg() diretamente sempre rodam contra PG 16 internamente.
+# O matrix CI ainda e valido: exercita typecheck/lint/build/unit em todas as versoes e
+# passa PG_VERSION para os testes de round-trip (round-trip.test.ts le PG_VERSION via startPg default param).
+
+name: CI
+
+on:
+  push:
+    branches: [main, master, develop]
+  pull_request:
+    branches: [main, master, develop]
+
+jobs:
+  test:
+    name: Test (PG ${{ matrix.pg_version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        pg_version: ['13', '14', '15', '16']
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      # Pre-pull garante cache da imagem antes dos integration tests.
+      # Tag postgres:N-alpine matchea exatamente o que startPg() usa em tests/helpers/postgres.ts.
+      - name: Pre-pull Postgres image
+        run: docker pull postgres:${{ matrix.pg_version }}-alpine
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Build
+        run: npm run build
+
+      - name: Unit tests
+        run: npm run test:unit -- --run
+
+      - name: Integration tests
+        env:
+          PG_VERSION: ${{ matrix.pg_version }}
+        run: npm run test:integration -- --run

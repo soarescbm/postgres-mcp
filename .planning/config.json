@@ -1,0 +1,14 @@
+{
+  "lang": "pt-BR",
+  "model_profile": "performance",
+  "model_overrides": {},
+  "audit": false,
+  "framework": "PWDEV-CODE",
+  "version": "1.2.0",
+  "architecture": "3-layer (commands, agents, skills)",
+  "type": "greenfield",
+  "created": "2026-05-16",
+  "default_intensity": "standard",
+  "branch_strategy": "feature-branch",
+  "commit_convention": "conventional-commits"
+}

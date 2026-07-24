@@ -1,0 +1,17 @@
+{
+  "permissions": {
+    "allow": [
+      "git add", "git commit", "git status", "git log", "git diff",
+      "git tag", "git branch", "git checkout", "git stash",
+      "mkdir -p", "cat", "ls", "find", "grep", "wc",
+      "npm run", "npm test", "npm audit",
+      "composer run", "composer test", "composer audit",
+      "npx vitest", "npx playwright", "npx eslint", "npx tsc"
+    ],
+    "deny": [
+      "rm -rf /", "git push --force", "git reset --hard",
+      "cat .env", "cat .env.local", "cat .env.production",
+      "cat *.pem", "cat *.key", "cat id_rsa*"
+    ]
+  }
+}
