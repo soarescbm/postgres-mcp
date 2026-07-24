@@ -7,9 +7,10 @@
 
 ## 1. Identidade do Projeto
 
-- **Nome:** postgres-mcp
+- **Nome:** postgres-mcp — publicado no npm como [`@soarescbm/postgres-mcp`](https://www.npmjs.com/package/@soarescbm/postgres-mcp)
 - **Tipo:** Biblioteca / servidor (CLI distribuivel via npx)
-- **Status:** Greenfield — iniciado em 2026-05-16
+- **Status:** v1.0.0 publicada em 2026-07-24 (iniciado em 2026-05-16; escopo v1 do PRD 100% completo)
+- **Repositorio:** https://github.com/soarescbm/postgres-mcp (publico, branch `main`, CI matrix PG 13-16)
 - **Idioma de trabalho:** Portugues (PT-BR). Termos tecnicos (API, MCP, stdio, query) permanecem em ingles.
 
 ## 2. Missao
@@ -29,13 +30,16 @@ Servidor MCP (Model Context Protocol) para Postgres. Expoe ferramentas e recurso
 - Erros mapeados para `McpError`; logs em stderr
 - Ambiente alvo: dev/local apenas
 
+> Escopo v1 entregue e publicado (v1.0.0). Itens abaixo permanecem fora ate decisao em contrario (candidatos a v1.x/v2).
+
 **Fora do escopo (v1):**
 - Transporte HTTP/SSE
 - Multi-database (multiplas conexoes)
 - Migrations / versionamento de schema
 - Producao ou staging
-- Publicacao polida no npm registry
 - Confirmacao via transacao explicita (`begin`/`commit` separados) — apenas dry-run
+
+Deferidos para v1.x: 5 findings LOW registrados no verify de F03/F04 (ver `.planning/state.md`); tipos geometricos/`tsvector`/`pg_lsn` sem teste de round-trip.
 
 ## 4. Stack Tecnico
 
@@ -44,21 +48,21 @@ Servidor MCP (Model Context Protocol) para Postgres. Expoe ferramentas e recurso
 | Linguagem | TypeScript (strict) | Node 20+ LTS |
 | SDK MCP | `@modelcontextprotocol/sdk` | Implementacao TS oficial |
 | Driver Postgres | `pg` (node-postgres) | Pool de conexoes com config padrao |
-| Build | `tsc` ou `tsup` | Saida `dist/`, executavel via `node dist/index.js` |
+| Build | `tsc` | Saida `dist/`, bin `postgres-mcp` (shebang em `src/index.ts`) |
 | Test runner | `vitest` | Unit + integration |
 | Lint/format | `eslint` + `prettier` | Config padrao + `@typescript-eslint` |
 | Tipagem | TS strict, `noImplicitAny`, `strictNullChecks` | |
 
-## 5. Estrutura do Repositorio (alvo)
+## 5. Estrutura do Repositorio
 
 ```
 postgres-mcp/
 ├── src/
-│   ├── index.ts          # Entry point - inicializa servidor MCP stdio
+│   ├── index.ts          # Entry point (shebang) - inicializa servidor MCP stdio
 │   ├── server.ts         # Configuracao do Server MCP
-│   ├── tools/            # Uma ferramenta MCP por arquivo
-│   ├── resources/        # Recursos MCP (schemas como contexto)
-│   ├── db/               # Pool pg, queries, helpers
+│   ├── env.ts / log.ts   # Config via process.env (NAO le .env) / logger JSON stderr
+│   ├── tools/            # Uma ferramenta MCP por arquivo (14 tools)
+│   ├── db/               # Pool pg, queries, builders SQL, dry-run, validadores
 │   └── types.ts          # Tipos compartilhados
 ├── tests/
 │   ├── unit/
@@ -121,6 +125,14 @@ Para tarefas pequenas (ate 5 arquivos): `/pwdev-code:quick`.
 - **PR:** uma feature por PR; descricao referencia spec.md da fase
 - **Merge:** squash quando feature completa; rebase para fixes
 
+### Release / publicacao npm
+
+- `prepublishOnly` roda typecheck + lint + unit + build automaticamente no `npm publish`
+- Conta npm exige 2FA: publish e feito pelo usuario com granular access token de curta duracao (revogar apos)
+- Fluxo: bump de versao -> commit -> `git tag vX.Y.Z` + push -> `npm publish` -> GitHub Release
+- Push de `.github/workflows/` so via SSH (token do `gh` sem escopo `workflow`)
+- Gotcha: `npx -y @soarescbm/postgres-mcp` falha DENTRO deste repositorio (npx resolve o proprio pacote); para MCP local deste projeto usar o bin global (`npm i -g`)
+
 ## 12. Repository Conventions
 
 | Item | Valor |
@@ -134,6 +146,8 @@ Para tarefas pequenas (ate 5 arquivos): `/pwdev-code:quick`.
 | **Transport MCP** | stdio |
 | **Build** | `tsc` (saida em `dist/`) |
 | **Package manager** | npm (padrao) — pode migrar para pnpm |
+| **Pacote npm** | `@soarescbm/postgres-mcp` (public, `latest` = 1.0.0) |
+| **Repositorio** | `github.com/soarescbm/postgres-mcp` |
 | **Idioma codigo/identificadores** | Ingles |
 | **Idioma docs e comentarios** | Portugues (PT-BR) |
 
